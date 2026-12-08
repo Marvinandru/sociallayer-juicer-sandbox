@@ -2,17 +2,23 @@
 
 import { useState } from "react";
 import {
+  CheckCircle2,
   KeyRound,
-  Layers,
   Moon,
   Palette,
+  RefreshCw,
   SlidersHorizontal,
   Sparkles,
   Sun,
   X,
 } from "lucide-react";
 import { BRAND_PRESETS } from "@/lib/presets";
-import { BrandTheme, PresetId } from "@/types/sociallayer";
+import {
+  BrandTheme,
+  JuicerSandboxStatus,
+  PresetId,
+} from "@/types/sociallayer";
+import { CopyButton } from "./CopyButton";
 
 interface WhiteLabelBarProps {
   activePresetId: PresetId;
@@ -20,6 +26,11 @@ interface WhiteLabelBarProps {
   customBrand: BrandTheme;
   onSelectPreset: (id: PresetId) => void;
   onUpdateCustomBrand: (updates: Partial<BrandTheme>) => void;
+  juicerSandbox: JuicerSandboxStatus | null;
+  juicerKeyOverride: string;
+  juicerLoading: boolean;
+  onMintJuicerKey: () => void;
+  onApplyJuicerKey: (key: string) => void;
   llmEnabled: boolean;
   llmProvider: "gemini" | "openai";
   llmApiKey: string;
@@ -36,53 +47,85 @@ export function WhiteLabelBar({
   customBrand,
   onSelectPreset,
   onUpdateCustomBrand,
+  juicerSandbox,
+  juicerKeyOverride,
+  juicerLoading,
+  onMintJuicerKey,
+  onApplyJuicerKey,
   llmEnabled,
   llmProvider,
   llmApiKey,
   onUpdateLlm,
 }: WhiteLabelBarProps) {
   const [showLlmPanel, setShowLlmPanel] = useState(false);
+  const [showJuicerKeyPanel, setShowJuicerKeyPanel] = useState(false);
+  const [draftJuicerKey, setDraftJuicerKey] = useState(juicerKeyOverride);
 
-  const presets: { id: Exclude<PresetId, "custom">; label: string; dot: string }[] = [
+  const presets: {
+    id: Exclude<PresetId, "custom">;
+    label: string;
+    dot: string;
+  }[] = [
+    { id: "juicer", label: "Juicer Native", dot: BRAND_PRESETS.juicer.primaryHex },
     { id: "eventflow", label: "EventFlow", dot: BRAND_PRESETS.eventflow.primaryHex },
     { id: "campushub", label: "CampusHub", dot: BRAND_PRESETS.campushub.primaryHex },
     { id: "signageos", label: "SignageOS", dot: BRAND_PRESETS.signageos.primaryHex },
   ];
 
+  const activeJuicerKey = juicerKeyOverride || juicerSandbox?.api_key || "";
+
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-[#E2E6EB] bg-white/95 backdrop-blur-md">
       <div className="mx-auto max-w-[1600px] px-4 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-3 py-3">
-          {/* Brand Identity */}
+          {/* Juicer Brand Identity */}
           <div className="flex items-center gap-3">
             <div
               className="flex h-9 w-9 items-center justify-center rounded-xl text-white shadow-sm transition-colors"
               style={{
-                background: `linear-gradient(135deg, ${activeTheme.primaryHex}, ${activeTheme.accentHex})`,
+                background:
+                  activePresetId === "juicer"
+                    ? "linear-gradient(135deg, #F05B4A, #CC4232)"
+                    : `linear-gradient(135deg, ${activeTheme.primaryHex}, ${activeTheme.accentHex})`,
               }}
             >
-              <Layers className="h-5 w-5" />
+              {/* Juicer-inspired unified social stream mark */}
+              <svg
+                viewBox="0 0 24 24"
+                className="h-5 w-5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.1"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 7h16" />
+                <path d="M7 12h10" />
+                <path d="M10 17h4" />
+                <circle cx="12" cy="12" r="9" strokeOpacity="0.25" />
+              </svg>
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-sm font-bold tracking-tight text-slate-900 sm:text-base">
+                <span className="text-sm font-bold tracking-tight text-[#1B2A3D] sm:text-base">
                   SocialLayer
                 </span>
-                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-600">
-                  by Juicer • Sandbox
+                <span className="rounded-full bg-[#FBEBE9] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#CC4232]">
+                  Juicer.io Unified API
                 </span>
               </div>
-              <p className="hidden text-xs text-slate-500 sm:block">
-                One buyer, one pitch: the unified social layer under your brand
+              <p className="hidden text-xs text-[#4D5A66] sm:block">
+                One buyer, one pitch: aggregate, publish & listen under any partner brand
               </p>
             </div>
           </div>
 
           {/* 1-Click Preset Vertical Switcher */}
-          <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-100/80 p-1">
-            <span className="hidden items-center gap-1 px-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500 lg:inline-flex">
-              <Palette className="h-3.5 w-3.5" />
-              Partner Skin:
+          <div className="flex flex-wrap items-center gap-1 rounded-xl border border-[#E2E6EB] bg-[#F7F8FB] p-1">
+            <span className="hidden items-center gap-1 px-2 text-[11px] font-semibold uppercase tracking-wider text-[#6A737C] xl:inline-flex">
+              <Palette className="h-3.5 w-3.5 text-[#F05B4A]" />
+              White-Label:
             </span>
             {presets.map((preset) => {
               const isActive = activePresetId === preset.id;
@@ -93,8 +136,8 @@ export function WhiteLabelBar({
                   onClick={() => onSelectPreset(preset.id)}
                   className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
                     isActive
-                      ? "bg-white text-slate-900 shadow-sm ring-1 ring-slate-200"
-                      : "text-slate-600 hover:bg-white/60 hover:text-slate-900"
+                      ? "bg-white text-[#1B2A3D] shadow-sm ring-1 ring-[#E2E6EB]"
+                      : "text-[#4D5A66] hover:bg-white/70 hover:text-[#1B2A3D]"
                   }`}
                 >
                   <span
@@ -110,51 +153,71 @@ export function WhiteLabelBar({
               onClick={() => onSelectPreset("custom")}
               className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
                 activePresetId === "custom"
-                  ? "bg-white text-slate-900 shadow-sm ring-1 ring-slate-200"
-                  : "text-slate-600 hover:bg-white/60 hover:text-slate-900"
+                  ? "bg-white text-[#1B2A3D] shadow-sm ring-1 ring-[#E2E6EB]"
+                  : "text-[#4D5A66] hover:bg-white/70 hover:text-[#1B2A3D]"
               }`}
             >
               <SlidersHorizontal className="h-3.5 w-3.5" />
-              <span>Custom Brand</span>
+              <span>Custom</span>
             </button>
           </div>
 
-          {/* Active Tenant Pill & Optional AI Key Toggle */}
+          {/* Juicer Sandbox Key Pill + Optional AI Key Toggle */}
           <div className="flex items-center gap-2">
-            <div className="hidden items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 font-mono text-[11px] text-slate-600 xl:flex">
-              <span className="text-slate-400">tenant:</span>
-              <span className="font-semibold text-slate-800">
-                {activeTheme.tenantId}
+            <button
+              type="button"
+              onClick={() => {
+                setShowJuicerKeyPanel((prev) => !prev);
+                setShowLlmPanel(false);
+              }}
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
+                juicerSandbox?.status === "connected"
+                  ? "border-[#1E6B41]/25 bg-[#E7F4EC] text-[#1E6B41]"
+                  : "border-[#E2E6EB] bg-white text-[#1B2A3D] hover:bg-[#F7F8FB]"
+              }`}
+              title="Inspect or swap live api.juicer.io/v1 Sandbox API key"
+            >
+              <CheckCircle2 className="h-3.5 w-3.5" />
+              <span className="font-mono text-[11px]">
+                {juicerSandbox?.api_key_masked || "jcr_sandbox..."}
               </span>
-            </div>
+              {juicerSandbox && (
+                <span className="hidden rounded bg-white/80 px-1.5 py-0.5 font-mono text-[10px] font-bold sm:inline">
+                  {juicerSandbox.credits.balance}/{juicerSandbox.credits.allowance_total} cr
+                </span>
+              )}
+            </button>
 
             <button
               type="button"
-              onClick={() => setShowLlmPanel((prev) => !prev)}
+              onClick={() => {
+                setShowLlmPanel((prev) => !prev);
+                setShowJuicerKeyPanel(false);
+              }}
               className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-all cursor-pointer ${
                 llmEnabled && llmApiKey
                   ? "border-emerald-300 bg-emerald-50 text-emerald-800"
-                  : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                  : "border-[#E2E6EB] bg-white text-[#4D5A66] hover:bg-[#F7F8FB]"
               }`}
               title="Optional: Connect a live Gemini or OpenAI key for dynamic Brand Listening summaries"
             >
-              <Sparkles className="h-3.5 w-3.5" />
+              <Sparkles className="h-3.5 w-3.5 text-[#F05B4A]" />
               <span className="hidden sm:inline">
-                {llmEnabled && llmApiKey ? "Live LLM Active" : "Live LLM (Optional)"}
+                {llmEnabled && llmApiKey ? "Live AI Active" : "AI Key (Opt)"}
               </span>
             </button>
           </div>
         </div>
 
-        {/* Custom Brand Controls Drawer (visible when Custom Brand selected) */}
+        {/* Custom Brand Controls Drawer */}
         {activePresetId === "custom" && (
-          <div className="border-t border-slate-200/80 py-2.5">
+          <div className="border-t border-[#E2E6EB] py-2.5">
             <div className="flex flex-wrap items-center gap-3 text-xs">
-              <span className="font-semibold text-slate-700">
+              <span className="font-semibold text-[#1B2A3D]">
                 Customize Prospect Brand:
               </span>
               <label className="flex items-center gap-1.5">
-                <span className="text-slate-500">Company</span>
+                <span className="text-[#4D5A66]">Company</span>
                 <input
                   type="text"
                   value={customBrand.name}
@@ -173,12 +236,12 @@ export function WhiteLabelBar({
                     });
                   }}
                   placeholder="Acme Platform"
-                  className="w-36 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-900 focus:border-indigo-500 focus:outline-none"
+                  className="w-36 rounded-md border border-[#C7CDD4] bg-white px-2.5 py-1 text-xs font-medium text-[#1B2A3D] focus:border-[#F05B4A] focus:outline-none"
                 />
               </label>
 
               <label className="flex items-center gap-1.5">
-                <span className="text-slate-500">Initials</span>
+                <span className="text-[#4D5A66]">Initials</span>
                 <input
                   type="text"
                   maxLength={3}
@@ -189,12 +252,12 @@ export function WhiteLabelBar({
                     })
                   }
                   placeholder="AP"
-                  className="w-14 rounded-md border border-slate-300 bg-white px-2 py-1 text-center font-mono text-xs font-bold uppercase text-slate-900 focus:border-indigo-500 focus:outline-none"
+                  className="w-14 rounded-md border border-[#C7CDD4] bg-white px-2 py-1 text-center font-mono text-xs font-bold uppercase text-[#1B2A3D] focus:border-[#F05B4A] focus:outline-none"
                 />
               </label>
 
               <label className="flex items-center gap-1.5">
-                <span className="text-slate-500">Primary Hex</span>
+                <span className="text-[#4D5A66]">Primary Hex</span>
                 <input
                   type="color"
                   value={customBrand.primaryHex}
@@ -204,7 +267,7 @@ export function WhiteLabelBar({
                       accentHex: e.target.value,
                     })
                   }
-                  className="h-7 w-8 cursor-pointer rounded border border-slate-300 bg-white p-0.5"
+                  className="h-7 w-8 cursor-pointer rounded border border-[#C7CDD4] bg-white p-0.5"
                 />
                 <input
                   type="text"
@@ -213,7 +276,7 @@ export function WhiteLabelBar({
                     const val = e.target.value;
                     onUpdateCustomBrand({ primaryHex: val, accentHex: val });
                   }}
-                  className="w-22 rounded-md border border-slate-300 bg-white px-2 py-1 font-mono text-xs text-slate-800 focus:border-indigo-500 focus:outline-none"
+                  className="w-22 rounded-md border border-[#C7CDD4] bg-white px-2 py-1 font-mono text-xs text-[#1B2A3D] focus:border-[#F05B4A] focus:outline-none"
                 />
               </label>
 
@@ -222,11 +285,11 @@ export function WhiteLabelBar({
                 onClick={() =>
                   onUpdateCustomBrand({ isDark: !customBrand.isDark })
                 }
-                className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 py-1 font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-md border border-[#C7CDD4] bg-white px-2.5 py-1 font-medium text-[#1B2A3D] hover:bg-[#F7F8FB] cursor-pointer"
               >
                 {customBrand.isDark ? (
                   <>
-                    <Moon className="h-3.5 w-3.5 text-indigo-500" />
+                    <Moon className="h-3.5 w-3.5 text-[#F05B4A]" />
                     <span>Dark Surface</span>
                   </>
                 ) : (
@@ -240,13 +303,84 @@ export function WhiteLabelBar({
           </div>
         )}
 
-        {/* Optional Live LLM Key Drawer */}
-        {showLlmPanel && (
-          <div className="border-t border-slate-200/80 bg-slate-50/90 py-2.5 px-3 -mx-4 sm:-mx-6 sm:px-6">
+        {/* Live Juicer.io/api Sandbox Key Drawer */}
+        {showJuicerKeyPanel && (
+          <div className="border-t border-[#E2E6EB] bg-[#F7F8FB] py-3 px-4 -mx-4 sm:-mx-6 sm:px-6">
             <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
               <div className="flex flex-wrap items-center gap-2.5">
-                <span className="inline-flex items-center gap-1.5 font-semibold text-slate-700">
-                  <KeyRound className="h-3.5 w-3.5 text-indigo-600" />
+                <span className="inline-flex items-center gap-1.5 font-bold text-[#1B2A3D]">
+                  <KeyRound className="h-3.5 w-3.5 text-[#F05B4A]" />
+                  Live <span className="font-mono">api.juicer.io/v1</span> Sandbox Key:
+                </span>
+
+                <div className="flex items-center gap-1.5 rounded-lg border border-[#E2E6EB] bg-white px-2.5 py-1 font-mono text-[11px] text-[#1B2A3D]">
+                  <span>{juicerSandbox?.api_key_masked || "Provisioning..."}</span>
+                  {activeJuicerKey && (
+                    <CopyButton
+                      text={activeJuicerKey}
+                      label="Key"
+                      dark={false}
+                    />
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={onMintJuicerKey}
+                  disabled={juicerLoading}
+                  className="inline-flex items-center gap-1 rounded-lg bg-[#F05B4A] px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-[#E04A39] disabled:opacity-60 cursor-pointer"
+                >
+                  <RefreshCw
+                    className={`h-3 w-3 ${juicerLoading ? "animate-spin" : ""}`}
+                  />
+                  Mint Fresh jcr_ Key
+                </button>
+
+                <div className="flex items-center gap-1.5">
+                  <input
+                    type="text"
+                    value={draftJuicerKey}
+                    onChange={(e) => setDraftJuicerKey(e.target.value)}
+                    placeholder="Or paste confirmed jcr_... key"
+                    className="w-56 rounded-md border border-[#C7CDD4] bg-white px-2.5 py-1 font-mono text-[11px] text-[#1B2A3D] focus:border-[#F05B4A] focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => onApplyJuicerKey(draftJuicerKey)}
+                    className="rounded-md border border-[#C7CDD4] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#1B2A3D] hover:bg-[#EEF1F6] cursor-pointer"
+                  >
+                    Apply
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3">
+                {juicerSandbox && (
+                  <span className="hidden text-[11px] text-[#4D5A66] lg:inline">
+                    Plan: <strong>{juicerSandbox.api_plan}</strong> •{" "}
+                    {juicerSandbox.platforms_count} platforms ready
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setShowJuicerKeyPanel(false)}
+                  className="rounded-md p-1 text-[#6A737C] hover:bg-[#E2E6EB] hover:text-[#1B2A3D] cursor-pointer"
+                  aria-label="Close Juicer Sandbox settings"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Optional Live LLM Key Drawer */}
+        {showLlmPanel && (
+          <div className="border-t border-[#E2E6EB] bg-[#F7F8FB] py-2.5 px-4 -mx-4 sm:-mx-6 sm:px-6">
+            <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="inline-flex items-center gap-1.5 font-semibold text-[#1B2A3D]">
+                  <Sparkles className="h-3.5 w-3.5 text-[#F05B4A]" />
                   Optional Live LLM Summary Key:
                 </span>
                 <select
@@ -256,7 +390,7 @@ export function WhiteLabelBar({
                       provider: e.target.value as "gemini" | "openai",
                     })
                   }
-                  className="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-medium text-slate-800"
+                  className="rounded-md border border-[#C7CDD4] bg-white px-2 py-1 text-xs font-medium text-[#1B2A3D]"
                 >
                   <option value="gemini">Google Gemini (gemini-2.0-flash)</option>
                   <option value="openai">OpenAI (gpt-4o-mini)</option>
@@ -266,16 +400,16 @@ export function WhiteLabelBar({
                   value={llmApiKey}
                   onChange={(e) => onUpdateLlm({ apiKey: e.target.value })}
                   placeholder="Paste API key (stays in browser memory only)"
-                  className="w-64 rounded-md border border-slate-300 bg-white px-2.5 py-1 font-mono text-xs text-slate-800 focus:border-indigo-500 focus:outline-none"
+                  className="w-64 rounded-md border border-[#C7CDD4] bg-white px-2.5 py-1 font-mono text-xs text-[#1B2A3D] focus:border-[#F05B4A] focus:outline-none"
                 />
-                <label className="inline-flex items-center gap-1.5 font-medium text-slate-700 cursor-pointer">
+                <label className="inline-flex items-center gap-1.5 font-medium text-[#1B2A3D] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={llmEnabled}
                     onChange={(e) =>
                       onUpdateLlm({ enabled: e.target.checked })
                     }
-                    className="rounded border-slate-300 text-indigo-600"
+                    className="rounded border-[#C7CDD4] accent-[#F05B4A]"
                   />
                   <span>Enable on Brand Listening calls</span>
                 </label>
@@ -283,7 +417,7 @@ export function WhiteLabelBar({
               <button
                 type="button"
                 onClick={() => setShowLlmPanel(false)}
-                className="rounded-md p-1 text-slate-400 hover:bg-slate-200/60 hover:text-slate-700 cursor-pointer"
+                className="rounded-md p-1 text-[#6A737C] hover:bg-[#E2E6EB] hover:text-[#1B2A3D] cursor-pointer"
                 aria-label="Close LLM settings"
               >
                 <X className="h-4 w-4" />

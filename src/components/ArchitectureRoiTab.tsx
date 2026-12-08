@@ -203,10 +203,10 @@ export function ArchitectureRoiTab({ theme }: ArchitectureRoiTabProps) {
       </div>
 
       {/* Interactive Partner ROI & Monetization Calculator */}
-      <div className="rounded-2xl border border-slate-800 bg-[#0B1120] p-6 text-slate-100 shadow-xl sm:p-8">
+      <div className="rounded-2xl border border-[#1B2A3D] bg-[#131F2E] p-6 text-slate-100 shadow-xl sm:p-8">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-400">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#F05B4A]">
               <Calculator className="h-4 w-4" />
               Partner Expansion & Payback Simulator
             </span>
@@ -214,8 +214,8 @@ export function ArchitectureRoiTab({ theme }: ArchitectureRoiTabProps) {
               Projected New ARR for {theme.name}
             </h3>
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-800 px-3 py-1 text-xs font-medium text-slate-300">
-            <Clock className="h-3.5 w-3.5 text-sky-400" />
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1B2A3D] px-3 py-1 text-xs font-medium text-slate-300">
+            <Clock className="h-3.5 w-3.5 text-[#F05B4A]" />
             Saves ~7.5 Eng Months ($180K+ R&D)
           </span>
         </div>

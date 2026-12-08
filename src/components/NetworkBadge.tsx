@@ -30,6 +30,18 @@ const NETWORK_STYLES: Record<
     bg: "bg-red-600",
     text: "text-white",
   },
+  facebook: {
+    label: "Facebook",
+    short: "FB",
+    bg: "bg-[#1877F2]",
+    text: "text-white",
+  },
+  bluesky: {
+    label: "Bluesky",
+    short: "BS",
+    bg: "bg-[#0085FF]",
+    text: "text-white",
+  },
   x: {
     label: "X",
     short: "X",

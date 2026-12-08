@@ -1,11 +1,12 @@
 "use client";
 
-import { CSSProperties, useCallback, useMemo, useState } from "react";
+import { CSSProperties, useCallback, useEffect, useMemo, useState } from "react";
 import { Layers, Radio, Rss, Send } from "lucide-react";
 import { BRAND_PRESETS } from "@/lib/presets";
 import {
   ApiInspectorSnapshot,
   BrandTheme,
+  JuicerSandboxStatus,
   PresetId,
 } from "@/types/sociallayer";
 import { AggregateTab } from "./AggregateTab";
@@ -49,10 +50,15 @@ const INITIAL_CUSTOM_BRAND: BrandTheme = {
 };
 
 export function SocialSandboxApp() {
-  const [activePresetId, setActivePresetId] = useState<PresetId>("eventflow");
+  const [activePresetId, setActivePresetId] = useState<PresetId>("juicer");
   const [customBrand, setCustomBrand] =
     useState<BrandTheme>(INITIAL_CUSTOM_BRAND);
   const [activeTab, setActiveTab] = useState<DemoTab>("aggregate");
+
+  const [juicerSandbox, setJuicerSandbox] =
+    useState<JuicerSandboxStatus | null>(null);
+  const [juicerKeyOverride, setJuicerKeyOverride] = useState<string>("");
+  const [juicerLoading, setJuicerLoading] = useState<boolean>(false);
 
   const [llmEnabled, setLlmEnabled] = useState<boolean>(false);
   const [llmProvider, setLlmProvider] = useState<"gemini" | "openai">("gemini");
@@ -66,6 +72,53 @@ export function SocialSandboxApp() {
     if (activePresetId === "custom") return customBrand;
     return BRAND_PRESETS[activePresetId];
   }, [activePresetId, customBrand]);
+
+  // Provision / verify live Juicer.io/api Sandbox key on mount
+  const loadJuicerSandbox = useCallback(async (override?: string) => {
+    setJuicerLoading(true);
+    try {
+      const res = await fetch("/api/v1/juicer/sandbox", {
+        headers: override ? { "x-juicer-api-key": override } : undefined,
+      });
+      if (res.ok) {
+        const data = (await res.json()) as JuicerSandboxStatus;
+        setJuicerSandbox(data);
+      }
+    } finally {
+      setJuicerLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadJuicerSandbox();
+  }, [loadJuicerSandbox]);
+
+  const handleMintJuicerKey = useCallback(async () => {
+    setJuicerLoading(true);
+    try {
+      const res = await fetch("/api/v1/juicer/sandbox", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ client_name: "SocialLayer CEO Sandbox" }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as JuicerSandboxStatus;
+        setJuicerKeyOverride("");
+        setJuicerSandbox(data);
+      }
+    } finally {
+      setJuicerLoading(false);
+    }
+  }, []);
+
+  const handleApplyJuicerKey = useCallback(
+    async (key: string) => {
+      const trimmed = key.trim();
+      setJuicerKeyOverride(trimmed);
+      await loadJuicerSandbox(trimmed);
+    },
+    [loadJuicerSandbox]
+  );
 
   const handleUpdateCustomBrand = useCallback(
     (updates: Partial<BrandTheme>) => {
@@ -104,19 +157,19 @@ export function SocialSandboxApp() {
     {
       id: "aggregate",
       label: "1. Aggregate",
-      sublabel: "GET /v1/feed",
+      sublabel: "Live juicer.io/api",
       icon: Rss,
     },
     {
       id: "publish",
       label: "2. Publish",
-      sublabel: "POST /v1/publish",
+      sublabel: "Mock Add-On (/v1/publish)",
       icon: Send,
     },
     {
       id: "listen",
       label: "3. Listen",
-      sublabel: "GET /v1/listening",
+      sublabel: "Mock Add-On (/v1/listening)",
       icon: Radio,
     },
     {
@@ -133,13 +186,18 @@ export function SocialSandboxApp() {
   } as CSSProperties;
 
   return (
-    <div style={cssVars} className="min-h-screen bg-slate-50 text-slate-900">
+    <div style={cssVars} className="min-h-screen bg-[#F7F8FB] text-[#1B2A3D]">
       <WhiteLabelBar
         activePresetId={activePresetId}
         activeTheme={activeTheme}
         customBrand={customBrand}
         onSelectPreset={setActivePresetId}
         onUpdateCustomBrand={handleUpdateCustomBrand}
+        juicerSandbox={juicerSandbox}
+        juicerKeyOverride={juicerKeyOverride}
+        juicerLoading={juicerLoading}
+        onMintJuicerKey={handleMintJuicerKey}
+        onApplyJuicerKey={handleApplyJuicerKey}
         llmEnabled={llmEnabled}
         llmProvider={llmProvider}
         llmApiKey={llmApiKey}
@@ -164,7 +222,7 @@ export function SocialSandboxApp() {
                   className={`group flex items-center gap-2.5 rounded-xl border px-3.5 py-2 text-left transition-all cursor-pointer ${
                     isActive
                       ? "border-transparent text-white shadow-md"
-                      : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50"
+                      : "border-[#E2E6EB] bg-white text-[#1B2A3D] hover:border-[#C7CDD4] hover:bg-[#F7F8FB]"
                   }`}
                   style={
                     isActive
@@ -174,7 +232,9 @@ export function SocialSandboxApp() {
                 >
                   <Icon
                     className={`h-4 w-4 shrink-0 ${
-                      isActive ? "text-white" : "text-slate-400 group-hover:text-slate-600"
+                      isActive
+                        ? "text-white"
+                        : "text-[#6A737C] group-hover:text-[#1B2A3D]"
                     }`}
                   />
                   <div>
@@ -183,7 +243,7 @@ export function SocialSandboxApp() {
                     </div>
                     <div
                       className={`font-mono text-[10px] ${
-                        isActive ? "text-white/80" : "text-slate-400"
+                        isActive ? "text-white/85" : "text-[#6A737C]"
                       }`}
                     >
                       {tab.sublabel}
@@ -194,14 +254,14 @@ export function SocialSandboxApp() {
             })}
           </nav>
 
-          <div className="hidden items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs text-slate-600 lg:flex">
+          <div className="hidden items-center gap-2 rounded-xl border border-[#E2E6EB] bg-white px-3.5 py-2 text-xs text-[#4D5A66] lg:flex">
             <span
               className="h-2 w-2 rounded-full"
               style={{ backgroundColor: activeTheme.primaryHex }}
             />
             <span>
-              Viewing live white-label sandbox for{" "}
-              <strong className="text-slate-900">{activeTheme.name}</strong> (
+              Viewing live sandbox for{" "}
+              <strong className="text-[#1B2A3D]">{activeTheme.name}</strong> (
               {activeTheme.verticalLabel})
             </span>
           </div>
@@ -216,6 +276,7 @@ export function SocialSandboxApp() {
               {activeTab === "aggregate" && (
                 <AggregateTab
                   theme={activeTheme}
+                  juicerKey={juicerKeyOverride || juicerSandbox?.api_key}
                   onApiActivity={handleApiActivity}
                 />
               )}
@@ -241,6 +302,7 @@ export function SocialSandboxApp() {
                 snapshot={inspectorSnapshot}
                 isLoading={inspectorLoading}
                 theme={activeTheme}
+                juicerSandbox={juicerSandbox}
               />
             </div>
           </div>

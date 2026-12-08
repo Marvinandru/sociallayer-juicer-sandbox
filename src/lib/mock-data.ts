@@ -920,6 +920,8 @@ export function buildListeningDataset(params: {
 
   return {
     status: "ok",
+    mode: "mock_addon_preview",
+    juicer_v1_compat: "/v1/search/posts",
     tenant_id: params.tenantId,
     timeframe: "Last 30 Days",
     brand,

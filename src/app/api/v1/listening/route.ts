@@ -137,6 +137,10 @@ export async function GET(request: NextRequest) {
   const latencyMs = Date.now() - start;
   return NextResponse.json(dataset, {
     status: 200,
-    headers: buildApiHeaders({ tenantId, latencyMs }),
+    headers: {
+      ...buildApiHeaders({ tenantId, latencyMs }),
+      "X-Juicer-Compat": "/v1/search/posts",
+      "X-Data-Source": "mock_addon_preview",
+    },
   });
 }

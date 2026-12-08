@@ -1,6 +1,41 @@
 import { BrandTheme, PresetId, PublishNetworkId } from "@/types/sociallayer";
 
 export const BRAND_PRESETS: Record<Exclude<PresetId, "custom">, BrandTheme> = {
+  juicer: {
+    id: "juicer",
+    name: "Juicer Native",
+    tagline: "Official Juicer.io API & Unified Social Layer",
+    verticalLabel: "Live Juicer.io/api Feed",
+    tenantId: "tenant_juicer_official",
+    domain: "app.juicer.io",
+    initials: "JR",
+    primaryHex: "#F05B4A",
+    accentHex: "#1B2A3D",
+    isDark: false,
+    sampleAccountHandle: "@juicerio",
+    sampleAccountName: "Juicer Official",
+    defaultBrand: "Juicer.io",
+    defaultCompetitor: "Walls.io",
+    defaultPublishContent:
+      "One unified social layer for B2B platforms: aggregate 15+ social networks via Juicer API, publish across 13 channels, and unlock Brand Listening — under your own brand. #JuicerAPI #WhiteLabel",
+    publishTemplates: [
+      {
+        label: "Unified API Pitch",
+        content:
+          "One unified social layer for B2B platforms: aggregate 15+ social networks via Juicer API, publish across 13 channels, and unlock Brand Listening — under your own brand. #JuicerAPI #WhiteLabel",
+      },
+      {
+        label: "Sandbox Launch",
+        content:
+          "Developers can now mint a free Juicer Sandbox API key (`jcr_...`) in 1 second via POST /v1/authorize with 30 instant credits. Zero credit card required.",
+      },
+      {
+        label: "Partner Scale",
+        content:
+          "Why build 13 fragile OAuth integrations when 1 white-label contract gives your users social walls, cross-posting, and competitive intelligence in 14 days?",
+      },
+    ],
+  },
   eventflow: {
     id: "eventflow",
     name: "EventFlow",
@@ -138,26 +173,32 @@ export const MEDIA_PRESETS = [
   {
     id: "keynote",
     label: "Keynote Stage",
-    url: "https://cdn.sociallayer.dev/media/keynote-stage-4k.jpg",
+    url: "https://sociallayer-juicer-sandbox.vercel.app/media/keynote-stage.jpg",
   },
   {
     id: "campus",
     label: "Campus Quad",
-    url: "https://cdn.sociallayer.dev/media/campus-innovation-lab.jpg",
+    url: "https://sociallayer-juicer-sandbox.vercel.app/media/campus-lab.jpg",
   },
   {
     id: "signage",
     label: "Flagship Screen",
-    url: "https://cdn.sociallayer.dev/media/flagship-dooh-loop.mp4",
+    url: "https://sociallayer-juicer-sandbox.vercel.app/media/flagship-dooh.mp4",
   },
   {
     id: "product",
-    label: "Product Launch",
-    url: "https://cdn.sociallayer.dev/media/unified-api-launch.png",
+    label: "Juicer API Launch",
+    url: "https://sociallayer-juicer-sandbox.vercel.app/media/juicer-unified-api.png",
   },
 ];
 
 export const LISTENING_BENCHMARK_PRESETS = [
+  {
+    label: "Juicer.io vs. Walls.io",
+    vertical: "Social API",
+    brand: "Juicer.io",
+    competitor: "Walls.io",
+  },
   {
     label: "SaaS Conf vs. TechSummit",
     vertical: "Events",

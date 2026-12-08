@@ -1,10 +1,18 @@
-export type PresetId = "eventflow" | "campushub" | "signageos" | "custom";
+export type PresetId =
+  | "juicer"
+  | "eventflow"
+  | "campushub"
+  | "signageos"
+  | "custom";
 
 export type SocialNetwork =
   | "instagram"
   | "tiktok"
   | "linkedin"
-  | "youtube";
+  | "youtube"
+  | "facebook"
+  | "x"
+  | "bluesky";
 
 export type PublishNetworkId =
   | "instagram"
@@ -79,6 +87,9 @@ export interface FeedResponse {
   meta: {
     tenant_id: string;
     white_label_brand: string;
+    data_source: "juicer_live_api" | "juicer_v1_data_api" | "vertical_mock";
+    upstream_url?: string;
+    juicer_feed_slug?: string;
     network_filter: string;
     returned: number;
     total_available: number;
@@ -113,6 +124,9 @@ export interface PublishNetworkResult {
 
 export interface PublishResponse {
   status: "ok";
+  mode: "mock_addon_preview";
+  juicer_v1_compat: "/v1/publishing/posts";
+  idempotency_key: string;
   job_id: string;
   tenant_id: string;
   dispatch_mode: "immediate" | "scheduled";
@@ -157,6 +171,8 @@ export interface ListeningMention {
 
 export interface ListeningResponse {
   status: "ok";
+  mode: "mock_addon_preview";
+  juicer_v1_compat: "/v1/search/posts";
   tenant_id: string;
   timeframe: string;
   brand: string;
@@ -193,6 +209,22 @@ export interface ListeningResponse {
     summary: string;
     strategic_recommendations: string[];
   };
+}
+
+export interface JuicerSandboxStatus {
+  status: "connected" | "fallback";
+  upstream: "https://api.juicer.io/v1";
+  api_key: string;
+  api_key_masked: string;
+  email_confirmation_required: boolean;
+  api_plan: string;
+  credits: {
+    balance: number;
+    allowance_total: number;
+    sandbox: boolean;
+  };
+  platforms_count: number;
+  platforms_preview: string[];
 }
 
 export interface ApiInspectorSnapshot {

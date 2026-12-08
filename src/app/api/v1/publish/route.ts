@@ -28,7 +28,8 @@ export async function POST(request: NextRequest) {
       {
         status: 400,
         headers: buildApiHeaders({
-          tenantId: request.headers.get("x-tenant-id") || "tenant_eventflow",
+          tenantId:
+            request.headers.get("x-tenant-id") || "tenant_juicer_official",
           latencyMs: Date.now() - start + 25,
         }),
       }
@@ -36,7 +37,12 @@ export async function POST(request: NextRequest) {
   }
 
   const tenantId =
-    request.headers.get("x-tenant-id") || body.tenant_id || "tenant_eventflow";
+    request.headers.get("x-tenant-id") ||
+    body.tenant_id ||
+    "tenant_juicer_official";
+  const idempotencyKey =
+    request.headers.get("idempotency-key") ||
+    `idem_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
 
   if (!body.content || typeof body.content !== "string" || !body.content.trim()) {
     return NextResponse.json(
@@ -60,7 +66,8 @@ export async function POST(request: NextRequest) {
         status: "error",
         error: {
           code: "MISSING_NETWORKS",
-          message: "Field 'networks' must be a non-empty array of supported network IDs.",
+          message:
+            "Field 'networks' must be a non-empty array of supported network IDs.",
         },
       },
       {
@@ -91,7 +98,11 @@ export async function POST(request: NextRequest) {
   }
 
   let scheduledAt: string | null = null;
-  if (body.scheduled_at !== undefined && body.scheduled_at !== null && body.scheduled_at !== "") {
+  if (
+    body.scheduled_at !== undefined &&
+    body.scheduled_at !== null &&
+    body.scheduled_at !== ""
+  ) {
     const parsedDate = new Date(body.scheduled_at);
     if (Number.isNaN(parsedDate.getTime())) {
       return NextResponse.json(
@@ -99,7 +110,8 @@ export async function POST(request: NextRequest) {
           status: "error",
           error: {
             code: "INVALID_SCHEDULED_AT",
-            message: "Field 'scheduled_at' must be a valid ISO-8601 timestamp or null.",
+            message:
+              "Field 'scheduled_at' must be a valid ISO-8601 timestamp or null.",
           },
         },
         {
@@ -111,7 +123,7 @@ export async function POST(request: NextRequest) {
     scheduledAt = parsedDate.toISOString();
   }
 
-  const simulatedWait = 160 + Math.floor(Math.random() * 110);
+  const simulatedWait = 150 + Math.floor(Math.random() * 100);
   await delay(simulatedWait);
 
   const nowIso = new Date().toISOString();
@@ -129,7 +141,7 @@ export async function POST(request: NextRequest) {
       display_name: meta.name,
       status: isScheduled ? "scheduled" : "published",
       post_id: postId,
-      post_url: `https://social-proxy.sociallayer.dev/${tenantId}/${netId}/${postId}`,
+      post_url: `https://sociallayer-juicer-sandbox.vercel.app/preview/${tenantId}/${netId}/${postId}`,
       estimated_reach: estimatedReach,
       published_at: scheduledAt ?? nowIso,
       latency_ms: 48 + ((index * 19 + body.content!.length) % 85),
@@ -140,6 +152,9 @@ export async function POST(request: NextRequest) {
 
   const responsePayload: PublishResponse = {
     status: "ok",
+    mode: "mock_addon_preview",
+    juicer_v1_compat: "/v1/publishing/posts",
+    idempotency_key: idempotencyKey,
     job_id: `pub_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
     tenant_id: tenantId,
     dispatch_mode: isScheduled ? "scheduled" : "immediate",
@@ -159,6 +174,15 @@ export async function POST(request: NextRequest) {
   const latencyMs = Date.now() - start;
   return NextResponse.json(responsePayload, {
     status: 200,
-    headers: buildApiHeaders({ tenantId, latencyMs, remainingOffset: uniqueNetworks.length }),
+    headers: {
+      ...buildApiHeaders({
+        tenantId,
+        latencyMs,
+        remainingOffset: uniqueNetworks.length,
+      }),
+      "X-Juicer-Compat": "/v1/publishing/posts",
+      "Idempotency-Key": idempotencyKey,
+      "X-Data-Source": "mock_addon_preview",
+    },
   });
 }
